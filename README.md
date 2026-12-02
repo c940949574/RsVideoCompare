@@ -27,7 +27,7 @@ cargo build --release
 # exe: target/release/videocompare.exe
 ```
 
-依赖：ffmpeg + ffprobe 在同一目录（默认找 `E:/AI-models/ffmpeg-v1/ffmpeg-master-latest-win64-gpl-shared/bin/`，否则从 PATH 找）。
+依赖：ffmpeg + ffprobe 在同一目录（默认找同目录，否则从 PATH 找）。
 
 ## 实现要点
 
