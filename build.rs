@@ -10,8 +10,9 @@ fn main() {
 
     let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
     let out = std::env::var("OUT_DIR").expect("OUT_DIR");
-    // .rc 里路径必须用正斜杠：windres/rc 会把 \a \v 等当转义序列
-    let ico = format!("{manifest}/assets/logo/videocompare.ico");
+    // .rc 里路径必须用正斜杠：rc.exe/windres 会把 \a \v \R 等当转义序列。
+    // manifest 本身在 CI 上是 D:\a\...，必须整体替换反斜杠，不能只拼尾巴。
+    let ico = format!("{manifest}/assets/logo/videocompare.ico").replace('\\', "/");
     let rc_path = format!("{out}/videocompare_icon.rc").replace('/', "\\");
     let res_path = format!("{out}/videocompare_icon.res").replace('/', "\\");
 
