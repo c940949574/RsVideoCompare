@@ -16,18 +16,35 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      # 让 MSVC 的 rc.exe 进入 PATH，build.rs 用它把 ico 编进 exe 资源
+      - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Build release
         run: cargo build --release
 
+      - name: Build debug
+        run: cargo build
+
       - name: Test
         run: cargo test --release
 
-      - name: Upload exe
+      # 两个 exe 同名，debug 版改名后再上传，避免 merge 时互相覆盖
+      - name: Rename debug exe
+        shell: pwsh
+        run: Copy-Item target/debug/videocompare.exe target/debug/videocompare-debug.exe
+
+      - name: Upload release exe
         uses: actions/upload-artifact@v4
         with:
-          name: videocompare-win64
+          name: videocompare-win64-release
           path: target/release/videocompare.exe
+          if-no-files-found: error
+
+      - name: Upload debug exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: videocompare-win64-debug
+          path: target/debug/videocompare-debug.exe
           if-no-files-found: error
 
   release:
@@ -41,7 +58,12 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: videocompare-win64
+          pattern: videocompare-win64-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: List downloaded artifacts
+        run: ls -lh artifacts/
 
       - name: Decide release tag
         id: tag
@@ -62,4 +84,6 @@ jobs:
           tag_name: ${{ steps.tag.outputs.name }}
           name: VideoCompare ${{ steps.tag.outputs.name }}
           generate_release_notes: true
-          files: videocompare.exe
+          files: |
+            artifacts/videocompare.exe
+            artifacts/videocompare-debug.exe
